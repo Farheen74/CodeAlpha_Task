@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} · Socially{% endblock %}
+{% block content %}
+<section class="profile-page">
+    <div class="card profile-card">
+        <div class="profile-cover"></div>
+        <div class="profile-main">
+            <div class="profile-avatar">{{ profile_user.username|first|upper }}</div>
+            <div class="profile-actions">
+                {% if user == profile_user %}
+                    <a class="button button-outline" href="{% url 'edit_profile' %}">Edit profile</a>
+                {% elif user.is_authenticated %}
+                    <form method="post" action="{% url 'toggle_follow' profile_user.username %}">{% csrf_token %}<button class="button {% if is_following %}button-outline{% else %}button-primary{% endif %}" type="submit">{% if is_following %}Following · Unfollow{% else %}+ Follow{% endif %}</button></form>
+                {% else %}<a class="button button-primary" href="{% url 'login' %}">Log in to follow</a>{% endif %}
+            </div>
+            <p class="eyebrow">COMMUNITY MEMBER</p>
+            <h1>{{ profile_user.username }}</h1>
+            <p class="profile-bio">{% if profile_user.profile.bio %}{{ profile_user.profile.bio }}{% else %}No bio yet.{% endif %}</p>
+            <div class="profile-counts"><span><strong>{{ profile_user.posts.count }}</strong> posts</span><span><strong>{{ follower_count }}</strong> followers</span><span><strong>{{ following_count }}</strong> following</span></div>
+        </div>
+    </div>
+    <div class="profile-feed"><div class="section-heading"><div><p class="eyebrow">A LITTLE ABOUT THEM</p><h2>{{ profile_user.username }}’s posts</h2></div></div>
+        {% for post in posts %}{% include "social/post_card.html" with post=post comment_form=comment_form %}{% empty %}
+        <div class="card empty-state"><span class="empty-icon">✳</span><h3>No posts yet</h3><p>When {{ profile_user.username }} shares a post, it will show up here.</p></div>{% endfor %}
+    </div>
+</section>
+{% endblock %}

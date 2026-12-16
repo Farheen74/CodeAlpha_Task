@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ search_query|yesno:"Search,Explore" }} · Socially{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="left-rail">
+        {% if user.is_authenticated %}
+        <section class="card mini-profile-card">
+            <div class="mini-profile-cover"></div>
+            <a class="avatar mini-profile-avatar" href="{% url 'profile' user.username %}">{{ user.username|first|upper }}</a>
+            <div class="mini-profile-info"><a href="{% url 'profile' user.username %}">{{ user.username }}</a><span>@{{ user.username }}</span></div>
+            <div class="mini-profile-stats"><span><strong>{{ user.posts.count }}</strong> posts</span><span><strong>{{ user.followers.count }}</strong> followers</span></div>
+            <a class="view-profile-link" href="{% url 'profile' user.username %}">View profile <span>↗</span></a>
+        </section>
+        {% else %}
+        <section class="card welcome-card">
+            <span class="welcome-symbol" aria-hidden="true">✳</span>
+            <p class="eyebrow">YOUR COMMUNITY</p>
+            <h2>Find your people.</h2>
+            <p>A little corner of the internet for good conversations.</p>
+            <a class="button button-primary button-wide" href="{% url 'signup' %}">Join the community <span>↗</span></a>
+            <p class="welcome-login">Already a member? <a href="{% url 'login' %}">Log in</a></p>
+        </section>
+        {% endif %}
+        <nav class="side-nav" aria-label="Explore Socially">
+            <a class="side-nav-link {% if feed_mode == 'for-you' %}active{% endif %}" href="{% url 'feed' %}"><span class="side-icon">⌂</span> For you</a>
+            <a class="side-nav-link {% if feed_mode == 'following' %}active{% endif %}" href="{% url 'feed' %}?feed=following"><span class="side-icon">♧</span> Following</a>
+            <a class="side-nav-link {% if feed_mode == 'popular' %}active{% endif %}" href="{% url 'feed' %}?feed=popular"><span class="side-icon">↗</span> Popular</a>
+            {% if user.is_authenticated %}<a class="side-nav-link" href="{% url 'profile' user.username %}"><span class="side-icon">◉</span> My profile</a>{% endif %}
+        </nav>
+        {% if user.is_authenticated %}
+        <a class="button button-primary compose-rail-button" href="#composer">＋ <span>Write a post</span></a>
+        {% endif %}
+        <div class="rail-footnote">Be kind. Stay curious. Make someone’s day.</div>
+    </aside>
+
+    <section class="feed-column">
+        <div class="feed-heading">
+            <div><p class="eyebrow">{% if search_query %}SEARCH RESULTS{% else %}YOUR DAILY DOSE OF COMMUNITY{% endif %}</p>
+                <h1>{% if search_query %}Explore results{% elif feed_mode == "following" %}Your people{% elif feed_mode == "popular" %}Popular right now{% else %}Good things happen here<span class="heading-period">.</span>{% endif %}</h1>
+                <p class="feed-subheading">{% if search_query %}Posts and people matching “{{ search_query }}”{% elif feed_mode == "following" %}The latest from people you follow.{% elif feed_mode == "popular" %}Conversations the community is loving.{% else %}A fresh perspective, a familiar face, a new connection.{% endif %}</p>
+            </div>
+            <span class="feed-date">{% now "D, M j" %}</span>
+        </div>
+        {% if not search_query %}
+        <nav class="feed-tabs" aria-label="Post feed">
+            <a href="{% url 'feed' %}" class="{% if feed_mode == 'for-you' %}active{% endif %}">For you</a>
+            <a href="{% url 'feed' %}?feed=following" class="{% if feed_mode == 'following' %}active{% endif %}">Following</a>
+            <a href="{% url 'feed' %}?feed=popular" class="{% if feed_mode == 'popular' %}active{% endif %}">Popular <span class="tab-spark">✦</span></a>
+        </nav>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <form id="composer" class="card composer" method="post" action="{% url 'create_post' %}">
+            {% csrf_token %}
+            <a class="avatar" href="{% url 'profile' user.username %}">{{ user.username|first|upper }}</a>
+            <div class="composer-body">
+                <label class="sr-only" for="{{ post_form.content.id_for_label }}">Write a post</label>
+                {{ post_form.content }}
+                <div class="composer-footer"><span class="composer-prompt"><span class="composer-prompt-icon">✦</span> Share something good with the community</span><button class="button button-primary" type="submit"><span aria-hidden="true">↗</span> Publish</button></div>
+            </div>
+        </form>
+        {% endif %}
+        {% if search_query and not posts %}
+        <div class="card empty-state"><span class="empty-icon">⌕</span><h2>No matches just yet</h2><p>Try a different name or a few other words.</p><a class="text-link" href="{% url 'feed' %}">Back to your feed</a></div>
+        {% endif %}
+        {% for post in posts %}
+            {% include "social/post_card.html" with post=post comment_form=comment_form %}
+        {% empty %}
+            {% if not search_query %}<div class="card empty-state"><span class="empty-icon">{% if feed_mode == "following" %}♧{% else %}✳{% endif %}</span><h2>{% if feed_mode == "following" %}Your circle is just getting started{% else %}It’s quiet here{% endif %}</h2><p>{% if feed_mode == "following" %}Follow a few people and their posts will show up here.{% else %}Be the first to share something with the community.{% endif %}</p></div>{% endif %}
+        {% endfor %}
+    </section>
+    <aside class="right-rail">
+        <section class="card rail-card">
+            <div class="rail-card-heading"><div><p class="eyebrow">MAKE A CONNECTION</p><h2>People to know</h2></div><span class="rail-heading-icon">✦</span></div>
+            {% for suggested in suggested_users %}
+            <div class="suggestion-row">
+                <a class="avatar suggestion-avatar" href="{% url 'profile' suggested.username %}">{{ suggested.username|first|upper }}</a>
+                <div class="suggestion-info"><a href="{% url 'profile' suggested.username %}">{{ suggested.username }}</a><span>{{ suggested.posts.count }} posts</span></div>
+                {% if user.is_authenticated %}<form method="post" action="{% url 'toggle_follow' suggested.username %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="follow-mini" type="submit" aria-label="Follow {{ suggested.username }}">＋</button></form>{% else %}<a class="follow-mini" href="{% url 'signup' %}" aria-label="Join to follow {{ suggested.username }}">＋</a>{% endif %}
+            </div>
+            {% empty %}<p class="rail-empty">{% if user.is_authenticated %}You’re all caught up on people to follow.{% else %}Join in to find your people.{% endif %}</p>{% endfor %}
+            <a class="rail-more-link" href="{% url 'feed' %}?feed=popular">Explore the community <span>→</span></a>
+        </section>
+        <section class="card rail-card popular-card">
+            <div class="rail-card-heading"><div><p class="eyebrow">COMMUNITY PICKS</p><h2>Getting noticed</h2></div><span class="rail-heading-icon">↗</span></div>
+            {% for popular in popular_posts %}
+            <a class="popular-row" href="{% url 'profile' popular.author.username %}"><span class="popular-index">0{{ forloop.counter }}</span><span class="popular-content"><strong>{{ popular.author.username }}</strong><span>{{ popular.content|truncatechars:58 }}</span><small>♡ {{ popular.like_count }} likes</small></span></a>
+            {% empty %}<p class="rail-empty">The first community post is waiting to happen.</p>{% endfor %}
+        </section>
+        <div class="right-rail-footer"><a href="{% url 'feed' %}">About</a><span>·</span><a href="{% url 'signup' %}">Join</a><span>·</span><span>© CodeAlpha</span></div>
+    </aside>
+</div>
+{% endblock %}

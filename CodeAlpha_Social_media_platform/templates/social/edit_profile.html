@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · Socially{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="card auth-card"><p class="eyebrow">MAKE IT YOURS</p><h1>Edit your profile</h1><p class="auth-subtitle">A few words help people get to know you.</p>
+    <form method="post" class="form-stack">{% csrf_token %}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<button class="button button-primary button-wide" type="submit">Save changes</button></form>
+</div></section>
+{% endblock %}

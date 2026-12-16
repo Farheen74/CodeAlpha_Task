@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <meta name="description" content="Socially is a place to share what matters and find your people.">
+    <title>{% block title %}Socially · Your people, your place{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'social/css/styles.css' %}">
+    <script defer src="{% static 'social/js/app.js' %}"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{% url 'feed' %}"><span class="brand-mark">s</span><span>socially<span class="brand-period">.</span></span></a>
+            <form class="global-search" method="get" action="{% url 'feed' %}" role="search">
+                <span aria-hidden="true">⌕</span>
+                <label class="sr-only" for="global-search-input">Search posts and people</label>
+                <input id="global-search-input" type="search" name="q" value="{{ search_query|default:'' }}" placeholder="Search posts and people">
+                {% if feed_mode and feed_mode != "for-you" %}<input type="hidden" name="feed" value="{{ feed_mode }}">{% endif %}
+                <kbd>/</kbd>
+            </form>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a class="nav-icon-link" href="{% url 'feed' %}" aria-label="Home" title="Home">⌂</a>
+            {% if user.is_authenticated %}
+                <a class="nav-profile-link" href="{% url 'profile' user.username %}"><span class="avatar avatar-small">{{ user.username|first|upper }}</span><span>{{ user.username }}</span></a>
+                <form method="post" action="{% url 'logout' %}" class="inline-form">
+                    {% csrf_token %}<button class="nav-button" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a class="nav-login" href="{% url 'login' %}">Log in</a>
+                <a class="nav-cta" href="{% url 'signup' %}">Get started <span aria-hidden="true">↗</span></a>
+            {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="page-shell">
+        {% if messages %}
+            <div class="messages page-messages" aria-live="polite">
+                {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer"><span class="brand brand-footer"><span class="brand-mark">s</span> socially</span><span>A little more connected, every day.</span><span>Built with care · CodeAlpha</span></footer>
+</body>
+</html>

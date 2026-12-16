@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Create account · Socially{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-decoration"><span>✦</span><p>Make room for<br>good conversations.</p></div>
+<div class="card auth-card"><p class="eyebrow">YOUR PEOPLE ARE HERE</p><h1>Create your account</h1><p class="auth-subtitle">Join in and start sharing.</p>
+    <form method="post" class="form-stack">{% csrf_token %}
+        {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+        {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+        <button class="button button-primary button-wide" type="submit">Create account</button>
+    </form><p class="auth-switch">Already here? <a href="{% url 'login' %}">Log in</a></p>
+</div></section>
+{% endblock %}
