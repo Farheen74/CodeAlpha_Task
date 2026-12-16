@@ -1,0 +1,14 @@
+{% extends "store/base.html" %}
+{% block title %}Create account · Simple Store{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <p class="eyebrow">JOIN SIMPLE STORE</p><h1>Create account</h1>
+    <form method="post">{% csrf_token %}
+        {% for field in form %}
+        <div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="form-errors">{{ field.errors }}</div>{% endif %}</div>
+        {% endfor %}
+        <button class="button button-dark button-full" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+</section>
+{% endblock %}

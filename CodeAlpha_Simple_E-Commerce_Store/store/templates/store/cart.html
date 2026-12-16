@@ -1,0 +1,35 @@
+{% extends "store/base.html" %}
+{% block title %}Your cart · Simple Store{% endblock %}
+{% block content %}
+<section class="content-section">
+    <p class="eyebrow">YOUR PICKS</p><h1>Your cart</h1>
+    {% with items=cart %}
+    {% if items %}
+    <div class="cart-layout">
+        <div class="cart-items">
+            {% for item in items %}
+            <article class="cart-item">
+                <div class="cart-item-image"><span class="image-placeholder" aria-hidden="true">✳</span></div>
+                <div class="cart-item-copy">
+                    <h2><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h2>
+                    <p>Quantity: {{ item.quantity }}</p>
+                    <form action="{% url 'cart_remove' item.product.id %}" method="post">
+                        {% csrf_token %}<button class="text-button" type="submit">Remove</button>
+                    </form>
+                </div>
+                <strong>${{ item.line_total }}</strong>
+            </article>
+            {% endfor %}
+        </div>
+        <aside class="cart-summary">
+            <h2>Order summary</h2><p><span>Subtotal</span><strong>${{ cart.total }}</strong></p>
+            <p class="muted">Shipping and taxes calculated at checkout.</p>
+            <a class="button button-dark button-full" href="{% url 'checkout' %}">Continue to checkout</a>
+        </aside>
+    </div>
+    {% else %}
+    <div class="empty-cart"><p>Your cart is waiting for something good.</p><a class="button button-dark" href="{% url 'home' %}">Explore the shop</a></div>
+    {% endif %}
+    {% endwith %}
+</section>
+{% endblock %}

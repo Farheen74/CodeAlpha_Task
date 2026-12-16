@@ -1,0 +1,31 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} · Simple Store{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'home' %}">Shop</a> / {{ product.name }}</p>
+<section class="detail-layout">
+    <div class="detail-image">
+        {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        {% else %}
+            <span class="image-placeholder" aria-hidden="true">✳</span>
+        {% endif %}
+    </div>
+    <div class="detail-copy">
+        <p class="eyebrow">SIMPLE STORE PICK</p>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">${{ product.price }}</p>
+        <p class="detail-description">{{ product.description }}</p>
+        {% if product.stock %}
+        <p class="stock-label">{{ product.stock }} available</p>
+        <form class="add-form" action="{% url 'cart_add' product.id %}" method="post">
+            {% csrf_token %}
+            <label for="quantity">Quantity</label>
+            <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" required>
+            <button class="button button-dark" type="submit">Add to cart</button>
+        </form>
+        {% else %}
+        <p class="stock-label sold-out">Currently out of stock</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

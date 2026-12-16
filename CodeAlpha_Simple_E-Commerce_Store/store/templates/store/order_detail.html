@@ -1,0 +1,15 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.id }} · Simple Store{% endblock %}
+{% block content %}
+<section class="content-section order-confirmation">
+    <p class="eyebrow">THANK YOU</p><h1>Order #{{ order.id }}</h1>
+    <p>Your order was placed on {{ order.created_at|date:"F j, Y" }}. Status: {{ order.get_status_display }}.</p>
+    <div class="order-list">
+        {% for item in order.items.all %}
+        <div class="order-row"><span><strong>{{ item.product_name }}</strong><small>Quantity: {{ item.quantity }}</small></span><strong>${{ item.line_total }}</strong></div>
+        {% endfor %}
+        <div class="order-row summary-total"><strong>Total</strong><strong>${{ order.total }}</strong></div>
+    </div>
+    <div class="address-block"><h2>Shipping to</h2><p>{{ order.full_name }}<br>{{ order.shipping_address }}<br>{{ order.email }}</p></div>
+</section>
+{% endblock %}

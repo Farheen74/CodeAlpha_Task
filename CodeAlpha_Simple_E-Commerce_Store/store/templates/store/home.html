@@ -1,0 +1,39 @@
+{% extends "store/base.html" %}
+{% block title %}Shop everyday essentials · Simple Store{% endblock %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">GOOD THINGS, SIMPLY</p>
+    <h1>Everyday essentials.<br><span>Thoughtfully picked.</span></h1>
+    <p>Discover useful favorites for your home, work, and life.</p>
+    <a class="button button-dark" href="#products">Browse products <span aria-hidden="true">↓</span></a>
+</section>
+<section class="catalog" id="products">
+    <div class="section-heading">
+        <div><p class="eyebrow">THE COLLECTION</p><h2>Shop all</h2></div>
+        <p>{{ products|length }} products</p>
+    </div>
+    <div class="product-grid">
+        {% for product in products %}
+        <article class="product-card">
+            <a class="product-image" href="{{ product.get_absolute_url }}">
+                {% if product.image_url %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                    <span class="image-placeholder" aria-hidden="true">✳</span>
+                {% endif %}
+            </a>
+            <div class="product-card-info">
+                <div><h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3><p>${{ product.price }}</p></div>
+                {% if product.stock %}
+                    <span class="stock-label">In stock</span>
+                {% else %}
+                    <span class="stock-label sold-out">Sold out</span>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+            <p class="empty-state">No products yet. Run <code>python manage.py seed_products</code> to add sample products.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "store/base.html" %}
+{% block title %}My orders · Simple Store{% endblock %}
+{% block content %}
+<section class="content-section">
+    <p class="eyebrow">YOUR ACCOUNT</p><h1>My orders</h1>
+    <div class="order-list">
+        {% for order in orders %}
+        <a class="order-row" href="{% url 'order_detail' order.id %}">
+            <span><strong>Order #{{ order.id }}</strong><small>{{ order.created_at|date:"M j, Y" }} · {{ order.get_status_display }}</small></span>
+            <strong>${{ order.total }}</strong>
+        </a>
+        {% empty %}<p class="empty-state">You have not placed any orders yet.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}
