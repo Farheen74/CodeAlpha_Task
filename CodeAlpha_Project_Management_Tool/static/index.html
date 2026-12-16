@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Taskflow keeps your team's projects, tasks, and conversations moving together.">
+  <title>Taskflow — Make work flow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-story">
+      <a class="brand brand-light" href="#"><span class="brand-mark">t</span>taskflow</a>
+      <div class="story-copy">
+        <span class="eyebrow"><span class="live-dot"></span> A calmer way to work together</span>
+        <h1>Big ideas.<br><span>Better teamwork.</span></h1>
+        <p>Bring your people, projects, and next big thing into one clear space.</p>
+        <div class="story-board" aria-hidden="true">
+          <div class="story-board-top"><span>Website refresh</span><span class="story-avatars"><i>J</i><i>M</i><i>A</i></span></div>
+          <div class="story-progress"><i></i></div>
+          <div class="story-task"><span class="check">✓</span> Shape the first impression <b>Done</b></div>
+          <div class="story-task"><span class="check check-open"></span> Bring the new homepage to life <b class="task-date">Today</b></div>
+          <div class="story-task"><span class="check check-open"></span> Share it with the world <b class="task-date">Soon</b></div>
+        </div>
+      </div>
+      <div class="story-footer">Less busywork. More brilliant work.</div>
+    </div>
+    <div class="auth-panel">
+      <div class="mobile-brand"><a class="brand" href="#"><span class="brand-mark">t</span>taskflow</a></div>
+      <div class="auth-card">
+        <span class="eyebrow auth-eyebrow">YOUR TEAM'S NEW HOME</span>
+        <h2 id="auth-title">Welcome back</h2>
+        <p id="auth-subtitle" class="muted">Pick up right where your team left off.</p>
+        <form id="auth-form">
+          <label id="name-field" class="form-field hidden">Your name
+            <input id="auth-name" name="name" autocomplete="name" placeholder="Alex Morgan" minlength="2">
+          </label>
+          <label class="form-field">Work email
+            <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          </label>
+          <label class="form-field">Password
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
+          </label>
+          <button id="auth-submit" class="button button-primary button-wide" type="submit">Sign in <span>→</span></button>
+          <p id="auth-error" class="form-error" role="alert"></p>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-copy">New to Taskflow?</span> <button id="auth-switch" class="text-button" type="button">Create an account</button></p>
+        <p class="auth-note"><span>✦</span> Made for the work you do together.</p>
+      </div>
+      <div class="auth-bottom">Organize the work. Enjoy the work.</div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#"><span class="brand-mark">t</span>taskflow</a>
+      <div class="workspace-picker"><div class="workspace-glyph">S</div><div class="workspace-name"><strong>Studio workspace</strong><small>Free plan</small></div><span class="chevron">⌄</span></div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" id="overview-link"><span class="nav-icon">◫</span> Overview</button>
+        <div class="side-label">YOUR WORKSPACE <button id="sidebar-add-project" class="icon-button subtle-icon" title="Create project" aria-label="Create project">+</button></div>
+        <div id="project-list" class="project-list"></div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="tip-card"><span class="tip-spark">✦</span><strong>Good work happens together.</strong><p>Invite a teammate and make something great.</p><button id="tip-invite" class="text-button">Invite a teammate <span>→</span></button></div>
+        <div class="sidebar-user">
+          <div id="sidebar-avatar" class="avatar avatar-purple">A</div>
+          <div class="sidebar-user-copy"><strong id="sidebar-user-name">Your name</strong><small id="sidebar-user-email">you@email.com</small></div>
+          <button id="signout-button" class="icon-button subtle-icon" title="Sign out" aria-label="Sign out">↗</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="top-actions">
+          <div class="connection"><span id="connection-dot" class="connection-dot"></span><span id="connection-label">Connecting</span></div>
+          <button id="notification-button" class="icon-button notification-button" aria-label="Notifications" title="Notifications"><span class="bell">♧</span><i id="notification-count" class="notification-count hidden">0</i></button>
+          <div id="top-avatar" class="avatar avatar-purple top-avatar">A</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="welcome-row">
+          <div><p class="date-label" id="today-label"></p><h1 id="page-title">Good morning <span class="wave">✦</span></h1><p id="page-subtitle" class="muted">Here's what's moving across your workspace.</p></div>
+          <button id="create-project-button" class="button button-primary"><span class="plus">+</span> New project</button>
+        </section>
+
+        <section id="overview-stats" class="stats-grid" aria-label="Workspace overview">
+          <article class="stat-card"><div class="stat-icon stat-violet">▧</div><div><span>Projects</span><strong id="stat-projects">0</strong><small>Things in motion</small></div></article>
+          <article class="stat-card"><div class="stat-icon stat-blue">◷</div><div><span>Open tasks</span><strong id="stat-open">0</strong><small>Ready for a little progress</small></div></article>
+          <article class="stat-card"><div class="stat-icon stat-amber">✳</div><div><span>Due soon</span><strong id="stat-due">0</strong><small>Coming up in 7 days</small></div></article>
+          <article class="stat-card"><div class="stat-icon stat-green">✓</div><div><span>Completed</span><strong id="stat-done">0</strong><small>Look at you go</small></div></article>
+        </section>
+
+        <section class="board-section">
+          <div class="board-heading">
+            <div class="board-title-wrap"><div id="project-color-mark" class="project-color-mark">✳</div><div><h2 id="board-title">Your projects</h2><p id="board-description" class="muted">Pick a project to see what your team is working on.</p></div></div>
+            <div id="board-actions" class="board-actions hidden">
+              <button id="share-button" class="button button-secondary"><span>↗</span> Share</button>
+              <div id="member-avatars" class="member-avatars"></div>
+            </div>
+          </div>
+          <div id="board-toolbar" class="board-toolbar hidden">
+            <div class="board-tabs"><button class="board-tab active" type="button">Board <span id="task-total" class="tab-count">0</span></button><span class="toolbar-divider"></span><span class="board-view-label">▦ &nbsp;Board view</span></div>
+            <div class="toolbar-tools">
+              <label class="search-box"><span>⌕</span><input id="task-search" type="search" placeholder="Search tasks..." aria-label="Search tasks"></label>
+              <button id="filter-button" class="button button-secondary filter-button">☷ <span>Filter</span></button>
+              <button id="new-task-button" class="button button-primary button-small"><span class="plus">+</span> Add task</button>
+            </div>
+          </div>
+          <div id="filter-panel" class="filter-panel hidden">
+            <label>Priority <select id="priority-filter"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+            <label>Assignee <select id="assignee-filter"><option value="">Anyone</option></select></label>
+            <button id="clear-filters" class="text-button">Clear filters</button>
+          </div>
+          <div id="board" class="board hidden"></div>
+          <div id="overview-empty" class="empty-state hidden">
+            <div class="empty-illustration"><div class="empty-sun">✳</div><div class="empty-card empty-card-one">A little progress</div><div class="empty-card empty-card-two">A lot of momentum</div></div>
+            <h3>A good project starts with a good idea.</h3><p>Create your first project and give your team's next big thing a place to grow.</p>
+            <button id="empty-create-button" class="button button-primary">Create your first project <span>→</span></button>
+          </div>
+          <div id="project-empty" class="empty-state hidden">
+            <div class="empty-illustration"><div class="empty-sun">✳</div><div class="empty-card empty-card-one">First things first</div><div class="empty-card empty-card-two">Then watch it happen</div></div>
+            <h3>This board is full of potential.</h3><p>Add the first task and get the ball rolling with your team.</p>
+            <button id="project-empty-add" class="button button-primary">Add the first task <span>→</span></button>
+          </div>
+        </section>
+        <footer class="page-footer"><span>Made for teams that make things happen.</span><span><i class="footer-dot"></i> All changes saved</span></footer>
+      </div>
+    </main>
+    <div id="notification-popover" class="notification-popover hidden">
+      <div class="popover-heading"><div><strong>Notifications</strong><span id="popover-unread" class="unread-label"></span></div><button id="mark-read-button" class="text-button">Mark all read</button></div>
+      <div id="notification-list" class="notification-list"></div>
+    </div>
+  </div>
+
+  <dialog id="project-dialog" class="app-dialog">
+    <form id="project-form" class="dialog-form">
+      <div class="dialog-top"><div class="dialog-icon project-dialog-icon">✳</div><button type="button" class="icon-button dialog-close" data-close="project-dialog" aria-label="Close">×</button></div>
+      <span class="eyebrow">MAKE ROOM FOR WHAT'S NEXT</span><h2>Create a project</h2><p class="muted">Start with a name. The rest can take shape as you go.</p>
+      <label class="form-field">Project name<input id="project-name" name="name" placeholder="e.g. Website refresh" maxlength="100" required></label>
+      <label class="form-field">A little context <span class="optional">(optional)</span><textarea id="project-description" name="description" rows="3" maxlength="1000" placeholder="What are you and your team working on?"></textarea></label>
+      <p id="project-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" data-close="project-dialog">Maybe later</button><button class="button button-primary" type="submit">Create project <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="task-dialog" class="app-dialog task-dialog">
+    <form id="task-form" class="dialog-form">
+      <div class="dialog-top"><div class="dialog-icon task-dialog-icon">✦</div><button type="button" class="icon-button dialog-close" data-close="task-dialog" aria-label="Close">×</button></div>
+      <span id="task-dialog-eyebrow" class="eyebrow">A NEW LITTLE MILESTONE</span><h2 id="task-dialog-title">Add a task</h2><p class="muted" id="task-dialog-subtitle">Every big thing is just a few small things.</p>
+      <label class="form-field">Task name<input id="task-title" name="title" placeholder="What needs to get done?" maxlength="160" required></label>
+      <label class="form-field">Details <span class="optional">(optional)</span><textarea id="task-description" name="description" rows="3" maxlength="2000" placeholder="Add a few details to help your team out..."></textarea></label>
+      <div class="form-row">
+        <label class="form-field">Who's on it?<select id="task-assignee" name="assignee_id"><option value="">Unassigned</option></select></label>
+        <label class="form-field">Priority<select id="task-priority" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+      </div>
+      <div class="form-row">
+        <label class="form-field">Status<select id="task-status" name="status"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select></label>
+        <label class="form-field">Due date<input id="task-due" name="due_date" type="date"></label>
+      </div>
+      <div id="comments-section" class="comments-section hidden">
+        <div class="comments-heading"><strong>Conversation</strong><span id="comment-count" class="tab-count">0</span></div>
+        <div id="comment-list" class="comment-list"></div>
+        <div class="comment-compose"><div id="comment-avatar" class="avatar avatar-small">A</div><input id="comment-input" placeholder="Leave a thoughtful note..." maxlength="2000" aria-label="Write a comment"><button id="send-comment" type="button" class="send-comment" aria-label="Send comment">↑</button></div>
+      </div>
+      <p id="task-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button id="delete-task-button" type="button" class="button button-danger hidden">Delete task</button><button type="button" class="button button-secondary" data-close="task-dialog">Cancel</button><button id="task-submit" class="button button-primary" type="submit">Add task <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="share-dialog" class="app-dialog">
+    <form id="share-form" class="dialog-form">
+      <div class="dialog-top"><div class="dialog-icon share-dialog-icon">↗</div><button type="button" class="icon-button dialog-close" data-close="share-dialog" aria-label="Close">×</button></div>
+      <span class="eyebrow">BETTER, TOGETHER</span><h2>Bring your people in.</h2><p class="muted">Invite someone with a Taskflow account to collaborate on this project.</p>
+      <label class="form-field">Teammate's email<input id="share-email" name="email" type="email" placeholder="teammate@company.com" required></label>
+      <p id="share-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" data-close="share-dialog">Cancel</button><button class="button button-primary" type="submit">Add teammate <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
